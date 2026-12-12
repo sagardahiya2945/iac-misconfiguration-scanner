@@ -1,0 +1,119 @@
+{
+  "//": "SAMPLE FILE - deliberately MISCONFIGURED Terraform JSON for scanner demos and tests. Do not deploy.",
+  "resource": {
+    "aws_db_instance": {
+      "orders": {
+        "engine": "mysql",
+        "identifier": "orders-db",
+        "instance_class": "db.t3.micro",
+        "publicly_accessible": true,
+        "storage_encrypted": false
+      }
+    },
+    "aws_ebs_volume": {
+      "scratch": {
+        "availability_zone": "eu-west-1a",
+        "encrypted": false,
+        "size": 40
+      }
+    },
+    "aws_iam_policy": {
+      "admin_everything": {
+        "name": "admin-everything",
+        "policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Action\": \"*\", \"Resource\": \"*\"}]}"
+      },
+      "s3_full_access": {
+        "name": "s3-full-access",
+        "policy": {
+          "Statement": [
+            {
+              "Action": "s3:*",
+              "Effect": "Allow",
+              "Resource": "*"
+            }
+          ],
+          "Version": "2012-10-17"
+        }
+      },
+      "unscoped_read": {
+        "name": "unscoped-read",
+        "policy": {
+          "Statement": [
+            {
+              "Action": [
+                "ec2:DescribeInstances",
+                "rds:DescribeDBInstances"
+              ],
+              "Effect": "Allow",
+              "Resource": "*"
+            }
+          ],
+          "Version": "2012-10-17"
+        }
+      }
+    },
+    "aws_s3_bucket": {
+      "customer_uploads": {
+        "acl": "public-read-write",
+        "bucket": "acme-customer-uploads",
+        "policy": {
+          "Statement": [
+            {
+              "Action": [
+                "s3:GetObject",
+                "s3:PutObject"
+              ],
+              "Effect": "Allow",
+              "Principal": "*",
+              "Resource": "arn:aws:s3:::acme-customer-uploads/*",
+              "Sid": "PublicRead"
+            }
+          ],
+          "Version": "2012-10-17"
+        },
+        "tags": {
+          "Environment": "prod"
+        }
+      }
+    },
+    "aws_security_group": {
+      "web_and_admin": {
+        "ingress": [
+          {
+            "cidr_blocks": [
+              "0.0.0.0/0"
+            ],
+            "description": "SSH from anywhere (bad)",
+            "from_port": 22,
+            "protocol": "tcp",
+            "to_port": 22
+          },
+          {
+            "cidr_blocks": [
+              "0.0.0.0/0"
+            ],
+            "description": "MySQL from anywhere (bad)",
+            "from_port": 3306,
+            "protocol": "tcp",
+            "to_port": 3306
+          }
+        ],
+        "name": "web-and-admin"
+      },
+      "wide_open": {
+        "ingress": [
+          {
+            "cidr_blocks": [
+              "0.0.0.0/0"
+            ],
+            "description": "Everything from anywhere (very bad)",
+            "from_port": 0,
+            "protocol": "-1",
+            "to_port": 0
+          }
+        ],
+        "name": "wide-open"
+      }
+    }
+  }
+}

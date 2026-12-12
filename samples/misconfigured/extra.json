@@ -1,0 +1,26 @@
+{
+  "//": "SAMPLE FILE - deliberately MISCONFIGURED generic JSON resources for scanner demos and tests. Do not deploy.",
+  "resources": [
+    {
+      "name": "nightly_backup_public",
+      "type": "snapshot",
+      "values": {
+        "description": "Nightly backup shared with everyone (bad)",
+        "public": true
+      }
+    },
+    {
+      "name": "rdp_from_anywhere",
+      "type": "security_group_rule",
+      "values": {
+        "cidr_blocks": [
+          "0.0.0.0/0"
+        ],
+        "from_port": 3389,
+        "protocol": "tcp",
+        "to_port": 3389,
+        "type": "ingress"
+      }
+    }
+  ]
+}
