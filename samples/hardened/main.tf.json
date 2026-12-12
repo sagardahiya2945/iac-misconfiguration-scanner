@@ -1,0 +1,125 @@
+{
+  "//": "SAMPLE FILE - HARDENED Terraform JSON: the same kinds of resources configured safely. The scanner must report zero findings here.",
+  "resource": {
+    "aws_db_instance": {
+      "orders": {
+        "engine": "mysql",
+        "identifier": "orders-db",
+        "instance_class": "db.t3.micro",
+        "publicly_accessible": false,
+        "storage_encrypted": true
+      }
+    },
+    "aws_ebs_snapshot": {
+      "nightly_backup": {
+        "shared_with": [
+          "123456789012"
+        ],
+        "volume_id": "vol-0123456789abcdef0"
+      }
+    },
+    "aws_ebs_volume": {
+      "data": {
+        "availability_zone": "eu-west-1a",
+        "encrypted": true,
+        "size": 40
+      }
+    },
+    "aws_iam_policy": {
+      "app_scoped": {
+        "name": "app-scoped",
+        "policy": {
+          "Statement": [
+            {
+              "Action": [
+                "s3:GetObject",
+                "s3:PutObject"
+              ],
+              "Effect": "Allow",
+              "Resource": "arn:aws:s3:::acme-customer-uploads/uploads/*"
+            },
+            {
+              "Action": [
+                "rds:DescribeDBInstances"
+              ],
+              "Effect": "Allow",
+              "Resource": "arn:aws:rds:eu-west-1:123456789012:db:orders-db"
+            }
+          ],
+          "Version": "2012-10-17"
+        }
+      }
+    },
+    "aws_s3_bucket": {
+      "customer_uploads": {
+        "acl": "private",
+        "bucket": "acme-customer-uploads",
+        "logging": {
+          "target_bucket": "acme-access-logs",
+          "target_prefix": "customer-uploads/"
+        },
+        "policy": {
+          "Statement": [
+            {
+              "Action": [
+                "s3:GetObject",
+                "s3:PutObject"
+              ],
+              "Effect": "Allow",
+              "Principal": {
+                "AWS": "arn:aws:iam::123456789012:root"
+              },
+              "Resource": "arn:aws:s3:::acme-customer-uploads/*",
+              "Sid": "AppAccountOnly"
+            }
+          ],
+          "Version": "2012-10-17"
+        },
+        "server_side_encryption_configuration": {
+          "rule": {
+            "apply_server_side_encryption_by_default": {
+              "sse_algorithm": "aws:kms"
+            }
+          }
+        },
+        "tags": {
+          "Environment": "prod"
+        }
+      }
+    },
+    "aws_security_group": {
+      "web_and_admin": {
+        "ingress": [
+          {
+            "cidr_blocks": [
+              "0.0.0.0/0"
+            ],
+            "description": "HTTPS from the internet (intended)",
+            "from_port": 443,
+            "protocol": "tcp",
+            "to_port": 443
+          },
+          {
+            "cidr_blocks": [
+              "10.0.0.0/8"
+            ],
+            "description": "SSH from the corporate network only",
+            "from_port": 22,
+            "protocol": "tcp",
+            "to_port": 22
+          },
+          {
+            "cidr_blocks": [
+              "10.1.0.0/16"
+            ],
+            "description": "MySQL from the app tier only",
+            "from_port": 3306,
+            "protocol": "tcp",
+            "to_port": 3306
+          }
+        ],
+        "name": "web-and-admin"
+      }
+    }
+  }
+}
