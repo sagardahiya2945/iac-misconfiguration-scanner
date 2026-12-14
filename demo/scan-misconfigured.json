@@ -1,0 +1,186 @@
+{
+  "tool": "IaC Scan",
+  "version": "1.0",
+  "generated_at": "2026-11-30T19:22:45.852402+00:00",
+  "files_scanned": [
+    "samples/misconfigured/main.tf.json",
+    "samples/misconfigured/extra.json"
+  ],
+  "resources_scanned": 10,
+  "summary": {
+    "Critical": 2,
+    "High": 8,
+    "Medium": 4,
+    "Low": 1,
+    "Info": 0,
+    "total": 15,
+    "overall_risk": "Critical"
+  },
+  "findings": [
+    {
+      "check_id": "IAM_WILDCARD_ADMIN",
+      "title": "IAM policy grants full administrative access (* on *)",
+      "severity": "Critical",
+      "cis_control": "CIS 1.22",
+      "resource": "aws_iam_policy.admin_everything",
+      "file": "samples/misconfigured/main.tf.json",
+      "line": 21,
+      "evidence": "Policy statement allows Action \"*\" on Resource \"*\" -- unrestricted access to the whole account.",
+      "remediation": "Replace the wildcard with the specific actions and resource ARNs the workload actually needs (least privilege)."
+    },
+    {
+      "check_id": "SG_WORLD_ALL_PORTS",
+      "title": "Security group allows ingress from 0.0.0.0/0 on ALL ports",
+      "severity": "Critical",
+      "cis_control": "CIS 5.2 / 5.3",
+      "resource": "aws_security_group.wide_open",
+      "file": "samples/misconfigured/main.tf.json",
+      "line": 103,
+      "evidence": "Ingress rule exposes every port (protocol \"-1\" or range 0-65535) to the entire internet.",
+      "remediation": "Restrict ingress to the specific ports the service needs and to known source CIDR ranges or security groups. Never expose all ports to 0.0.0.0/0."
+    },
+    {
+      "check_id": "SNAPSHOT_PUBLIC",
+      "title": "Snapshot is shared publicly",
+      "severity": "High",
+      "cis_control": "CIS 2.3.3",
+      "resource": "snapshot.nightly_backup_public",
+      "file": "samples/misconfigured/extra.json",
+      "line": 5,
+      "evidence": "The snapshot is shared with \"all\", so anyone with an AWS account can copy it and read the data on it.",
+      "remediation": "Remove the public share. Share snapshots only with specific account IDs, and audit existing shares."
+    },
+    {
+      "check_id": "SG_WORLD_ADMIN_PORT",
+      "title": "Security group exposes an admin port to 0.0.0.0/0",
+      "severity": "High",
+      "cis_control": "CIS 5.2 / 5.3",
+      "resource": "security_group_rule.rdp_from_anywhere",
+      "file": "samples/misconfigured/extra.json",
+      "line": 13,
+      "evidence": "Ingress rule exposes RDP (3389) to the entire internet.",
+      "remediation": "Remove the public rule. Reach admin ports through a bastion host, VPN, or SSM Session Manager, and scope any direct rule to your own IP range."
+    },
+    {
+      "check_id": "RDS_PUBLIC",
+      "title": "RDS database instance is publicly accessible",
+      "severity": "High",
+      "cis_control": "CIS 2.3.3",
+      "resource": "aws_db_instance.orders",
+      "file": "samples/misconfigured/main.tf.json",
+      "line": 5,
+      "evidence": "The instance sets publicly_accessible = true, giving it a public IP address reachable from the internet.",
+      "remediation": "Set publicly_accessible = false, place the instance in private subnets, and reach it through the application tier or a bastion/VPN."
+    },
+    {
+      "check_id": "IAM_WILDCARD_SERVICE",
+      "title": "IAM policy grants a whole service wildcard on all resources",
+      "severity": "High",
+      "cis_control": "CIS 1.22",
+      "resource": "aws_iam_policy.s3_full_access",
+      "file": "samples/misconfigured/main.tf.json",
+      "line": 25,
+      "evidence": "Policy allows s3:* on Resource \"*\".",
+      "remediation": "Scope the policy to the individual actions required and to specific resource ARNs."
+    },
+    {
+      "check_id": "S3_PUBLIC_ACCESS",
+      "title": "S3 bucket is publicly accessible via ACL",
+      "severity": "High",
+      "cis_control": "CIS 2.1.5",
+      "resource": "aws_s3_bucket.customer_uploads",
+      "file": "samples/misconfigured/main.tf.json",
+      "line": 56,
+      "evidence": "Bucket ACL is \"public-read-write\", which grants access to everyone on the internet.",
+      "remediation": "Set the bucket ACL to \"private\", enable S3 Block Public Access at the account and bucket level, and audit bucket policies for public grants."
+    },
+    {
+      "check_id": "S3_PUBLIC_POLICY",
+      "title": "S3 bucket policy grants public access (Principal \"*\")",
+      "severity": "High",
+      "cis_control": "CIS 2.1.5",
+      "resource": "aws_s3_bucket.customer_uploads",
+      "file": "samples/misconfigured/main.tf.json",
+      "line": 56,
+      "evidence": "Bucket policy allows principal * to perform: s3:GetObject, s3:PutObject.",
+      "remediation": "Restrict the bucket policy Principal to specific AWS accounts or IAM principals, and enable S3 Block Public Access as a guardrail."
+    },
+    {
+      "check_id": "SG_WORLD_ADMIN_PORT",
+      "title": "Security group exposes an admin port to 0.0.0.0/0",
+      "severity": "High",
+      "cis_control": "CIS 5.2 / 5.3",
+      "resource": "aws_security_group.web_and_admin",
+      "file": "samples/misconfigured/main.tf.json",
+      "line": 80,
+      "evidence": "Ingress rule exposes SSH (22) to the entire internet.",
+      "remediation": "Remove the public rule. Reach admin ports through a bastion host, VPN, or SSM Session Manager, and scope any direct rule to your own IP range."
+    },
+    {
+      "check_id": "SG_WORLD_SENSITIVE_PORT",
+      "title": "Security group exposes a database/service port to 0.0.0.0/0",
+      "severity": "High",
+      "cis_control": "CIS 5.2",
+      "resource": "aws_security_group.web_and_admin",
+      "file": "samples/misconfigured/main.tf.json",
+      "line": 80,
+      "evidence": "Ingress rule exposes MySQL (3306) to the entire internet.",
+      "remediation": "Databases and internal services must never be internet-facing. Restrict the rule to the application tier's security group or a private CIDR range."
+    },
+    {
+      "check_id": "RDS_UNENCRYPTED",
+      "title": "RDS database storage is not encrypted",
+      "severity": "Medium",
+      "cis_control": "CIS 2.3.1",
+      "resource": "aws_db_instance.orders",
+      "file": "samples/misconfigured/main.tf.json",
+      "line": 5,
+      "evidence": "storage_encrypted is not enabled, so database files, backups and snapshots are stored in plaintext.",
+      "remediation": "Enable storage encryption (KMS) -- note this requires recreating the instance from an encrypted snapshot copy."
+    },
+    {
+      "check_id": "EBS_UNENCRYPTED",
+      "title": "EBS volume is not encrypted",
+      "severity": "Medium",
+      "cis_control": "CIS 2.2.1",
+      "resource": "aws_ebs_volume.scratch",
+      "file": "samples/misconfigured/main.tf.json",
+      "line": 14,
+      "evidence": "The volume does not set encrypted = true.",
+      "remediation": "Enable EBS encryption (ideally account-wide by default) and recreate existing volumes from encrypted snapshot copies."
+    },
+    {
+      "check_id": "IAM_WILDCARD_RESOURCE",
+      "title": "IAM policy applies to all resources (Resource \"*\")",
+      "severity": "Medium",
+      "cis_control": "CIS 1.22",
+      "resource": "aws_iam_policy.unscoped_read",
+      "file": "samples/misconfigured/main.tf.json",
+      "line": 38,
+      "evidence": "Policy allows ec2:DescribeInstances, rds:DescribeDBInstances on every resource in the account (Resource \"*\").",
+      "remediation": "Replace Resource \"*\" with the specific ARNs the policy is meant to cover."
+    },
+    {
+      "check_id": "S3_ENCRYPTION_DISABLED",
+      "title": "S3 bucket does not enforce encryption at rest",
+      "severity": "Medium",
+      "cis_control": "CIS 2.1.1",
+      "resource": "aws_s3_bucket.customer_uploads",
+      "file": "samples/misconfigured/main.tf.json",
+      "line": 56,
+      "evidence": "No server-side encryption configuration (SSE-S3 or SSE-KMS) is defined for the bucket.",
+      "remediation": "Enable default server-side encryption on the bucket (SSE-S3 at minimum, SSE-KMS for regulated data)."
+    },
+    {
+      "check_id": "S3_LOGGING_DISABLED",
+      "title": "S3 bucket access logging is not enabled",
+      "severity": "Low",
+      "cis_control": "CIS 3.6",
+      "resource": "aws_s3_bucket.customer_uploads",
+      "file": "samples/misconfigured/main.tf.json",
+      "line": 56,
+      "evidence": "No access-logging target bucket is configured, so reads and writes to this bucket leave no audit trail.",
+      "remediation": "Enable S3 server access logging and deliver logs to a separate, access-controlled log bucket."
+    }
+  ]
+}
